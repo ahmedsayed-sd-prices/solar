@@ -1,0 +1,99 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>حاسبة الطاقة الشمسية</title>
+<style>
+:root{--g:#0b6b4f;--y:#f5a623;--bg:#f4f7f5;--t:#17231e;--m:#5b6b63}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Naskh Arabic",Tahoma,sans-serif;background:var(--bg);color:var(--t);font-size:16px;line-height:1.5}
+header{background:var(--g);color:#fff;padding:18px 16px 22px}header h1{margin:0;font-size:21px}header p{margin:4px 0 0;font-size:13px;opacity:.9}
+main{padding:12px;max-width:640px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
+h2{margin:0 0 10px;font-size:17px;color:var(--g)}
+.row{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #eee}.row:last-child{border:0}
+.row .n{flex:1;font-weight:600}.row .n small{display:block;color:var(--m);font-weight:400;font-size:12px}
+.row input{width:62px;min-height:44px;text-align:center;font-size:16px;border:1px solid #cfd8d3;border-radius:8px}
+.lab{font-size:11px;color:var(--m);text-align:center}
+.cell{display:flex;flex-direction:column;align-items:center}
+select{width:100%;min-height:44px;font-size:16px;border:1px solid #cfd8d3;border-radius:8px;padding:0 8px;background:#fff;margin-bottom:8px}
+label.f{display:block;font-size:13px;color:var(--m);margin-top:6px}
+button{min-height:44px;font-size:16px;border:0;border-radius:10px;padding:0 14px;background:var(--g);color:#fff}button.s{background:#e3ece7;color:var(--g)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k{background:#eef6f1;border-radius:12px;padding:10px;text-align:center}.k b{display:block;font-size:22px;color:var(--g)}.k span{font-size:12px;color:var(--m)}
+.warn{background:#fff6e0;border-right:4px solid var(--y);padding:10px;border-radius:8px;font-size:13px;margin-top:8px}
+ul{padding-right:18px;margin:6px 0;font-size:14px}a{color:var(--g)}.sm{font-size:12px;color:var(--m)}
+</style></head><body>
+<header><h1>☀️ حاسبة المنظومة الشمسية</h1><p>تقدير أولي للبيت أو الدكان. يعمل بدون إنترنت.</p></header>
+<div id="upd" class="card" style="display:none;margin:12px;border-right:4px solid #f5a623"></div>
+<main>
+<div class="card"><h2>١. الأجهزة</h2><div id="list"></div>
+<div style="margin-top:10px;display:flex;gap:8px"><select id="add" style="margin:0"></select><button class="s" id="addb">إضافة</button></div>
+<p class="sm">عدّل العدد وساعات التشغيل يومياً. القدرة (واط) مكتوبة على ملصق الجهاز، والأرقام هنا تقريبية.</p></div>
+
+<div class="card"><h2>٢. الإعدادات</h2>
+<label class="f">ساعات الشمس القوية يومياً</label>
+<select id="psh"><option value="4.5">4.5 (حذر / شتاء / غبار)</option><option value="5.5" selected>5.5 (متوسط، افتراضي)</option><option value="6">6 (صيف صافٍ)</option></select>
+<label class="f">نوع البطارية</label>
+<select id="bat"><option value="0.8" selected>ليثيوم LiFePO4 (استخدام ٨٠٪)</option><option value="0.5">رصاص / جل (استخدام ٥٠٪)</option></select>
+<label class="f">نسبة الاستهلاك بعد الغروب أو ليلاً</label>
+<select id="night"><option value="0.3">٣٠٪ (دكان نهاري)</option><option value="0.5" selected>٥٠٪</option><option value="0.7">٧٠٪ (بيت)</option></select>
+<label class="f">قدرة اللوح الواحد (واط)</label>
+<select id="pw"><option>300</option><option>400</option><option selected>550</option><option>600</option></select>
+<label class="f">كم من الأجهزة تشتغل في نفس اللحظة؟</label>
+<select id="sim"><option value="1" selected>كلها (أحذر، افتراضي)</option><option value="0.8">٨٠٪</option><option value="0.6">٦٠٪</option></select>
+<label class="f">أيام الاحتياط (غيم أو غبار)</label>
+<select id="aut"><option value="1" selected>١ (أقل)</option><option value="1.5">١.٥</option><option value="2">٢</option></select>
+</div>
+
+<div class="card"><h2>٣. النتيجة التقديرية</h2><div class="big" id="res"></div>
+<div id="note"></div>
+<div class="warn">هذا تقدير للتخطيط وليس تصميماً نهائياً. مقاس التركيب والأسلاك والحماية يحددها فني كهرباء مؤهل. لا تركّب أو توصّل بنفسك إن لم تكن مدرباً، فالتيار المستمر من الألواح والبطاريات خطر حريق وصعق.</div></div>
+
+<div class="card"><h2>نصائح قبل الشراء</h2><ul>
+<li>قلّل الحمل أولاً: لمبات LED، ثلاجة حديثة، مروحة بدل مكيف. كل واط توفره يصغّر المنظومة.</li>
+<li>المكيف والثلاجة والمضخة يسحبون تياراً عالياً لحظة التشغيل. اسأل الفني عن القدرة المستمرة والذروة المناسبة.</li>
+<li>اطلب من البائع ورقة مواصفات اللوح والبطارية والمحوّل، واسأل عن الضمان والتوفر المحلي لقطع الغيار.</li>
+<li>الأسعار لا نعرضها هنا لأنها تتغير وما عندنا مصدر محلي موثوق. اطلب عروضاً مكتوبة من أكثر من محل.</li>
+<li>أتربة الألواح تقلل الإنتاج. نظّفها بماء في الصباح الباكر أو المساء، والألواح باردة.</li></ul></div>
+
+<div class="card"><h2>الافتراضات والمصادر</h2><ul class="sm">
+<li>الطاقة اليومية = مجموع (واط × عدد × ساعات). الألواح = الطاقة ÷ (ساعات الشمس × 0.75 للفواقد والحرارة والغبار). نسبة 0.75 معامل تصميم شائع مثل ما في <a href="https://vansolarcalc.com/methodology/">vansolarcalc.com/methodology</a>.</li>
+<li>فاقد المحوّل: القسمة على 0.90 للأحمال المتناوبة. البطارية = حمل الليل × أيام الاحتياط ÷ نسبة الاستخدام ÷ 0.90 (مثل <a href="https://renewableenergytools.com/off-grid-solar-calculator/">renewableenergytools.com</a>).</li>
+<li>السودان من أفضل الدول إشعاعاً شمسياً: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7442073/">دراسة Fadlallah 2020</a> و<a href="https://datacatalog.worldbank.org/search/dataset/0039073/sudan-solar-irradiation-and-pv-power-potential-maps">خرائط البنك الدولي</a>. قيم ساعات الشمس (4.5 إلى 6) اختيار تقديري منا، وليست قياساً لمدينتك.</li>
+<li>الإنفرتر: الحمل المستمر = مجموع واط الأجهزة المشغّلة معاً × 1.25 هامش. الذروة = الحمل المشغّل + الزيادة اللحظية لأكبر جهاز يبدأ (واط × (عامل البدء − 1)). المحركات والضواغط ترفع الطلب لحظياً، لكن الذروة في الإنفرتر تدوم ثواني، فاختر بالقدرة المستمرة أولاً (<a href="https://samlexamerica.com/resources-support/faq/inverters-general-information/">Samlex</a>، <a href="https://dcpowerspecs.com/inverters/sizing-surge/">dcpowerspecs</a>). عوامل البدء (1 إلى 4) تقريبية وتختلف حسب الجهاز، وهي تقديرات أولية وتبسيط (نفترض بدء جهاز واحد فقط في كل مرة)، وليست مواصفات جهازك. المعتمد هو ملصق الجهاز وتصميم الفني.</li><li>تاريخ الحسابات: 30 نوفمبر 2026. لا يتصل التطبيق بأي خادم ولا يجمع بيانات. ما تدخله يبقى في هاتفك فقط.</li></ul></div>
+</main>
+<script>
+var P=[["لمبة LED",10,5,1,"إنارة"],["مروحة",60,6,1.5,""],["تلفزيون LED",80,5,1.5,""],["ثلاجة (دورة عمل ~40%)",150,10,4,"تشغيل عالٍ لحظة البدء"],["فريزر / ثلاجة كبيرة",250,10,4,""],["شحن موبايل",10,4,1,""],["لابتوب",60,4,1.5,""],["راوتر / ستارلينك نت",25,10,1.5,""],["غسالة",400,1,3,""],["مكيف 1 حصان (إنفرتر)",900,6,3,"حمل كبير"],["مكيف 1.5 حصان",1300,6,3,"حمل كبير"],["مضخة مياه 0.5 حصان",400,1,4,""],["ميكروويف",1000,0.3,1.2,""],["مكواة",1000,0.5,1,""],["سخان / غلاية",1500,0.5,1,"حمل كبير"]];
+var S=JSON.parse(localStorage.getItem("solar1")||"null")||{items:[[0,5,6],[1,2,8],[3,1,10],[5,3,3],[2,1,4]],sets:{}};
+function save(){S.sets={sim:g("sim"),psh:g("psh"),bat:g("bat"),night:g("night"),pw:g("pw"),aut:g("aut")};localStorage.setItem("solar1",JSON.stringify(S))}
+function g(i){return document.getElementById(i).value}
+var add=document.getElementById("add");P.forEach(function(p,i){add.innerHTML+="<option value="+i+">"+p[0]+" ("+p[1]+" واط)</option>"});
+for(var k in S.sets){var e=document.getElementById(k);if(e)e.value=S.sets[k]}
+function draw(){var h="";S.items.forEach(function(it,j){var p=P[it[0]];h+='<div class="row"><div class="n">'+p[0]+'<small>'+p[1]+' واط'+(p[4]?" · "+p[4]:"")+'</small></div><div class="cell"><input type="number" inputmode="decimal" min="0" value="'+it[1]+'" data-j="'+j+'" data-f="1"><span class="lab">العدد</span></div><div class="cell"><input type="number" inputmode="decimal" min="0" max="24" step="0.5" value="'+it[2]+'" data-j="'+j+'" data-f="2"><span class="lab">ساعات</span></div><button class="s" data-d="'+j+'" aria-label="حذف">✕</button></div>'});
+document.getElementById("list").innerHTML=h||"<p class=sm>أضف أجهزة من القائمة.</p>";calc()}
+function calc(){var wh=0,tot=0,extra=0;S.items.forEach(function(it){var p=P[it[0]],q=+it[1]||0,hr=+it[2]||0;wh+=p[1]*q*hr;tot+=p[1]*q;if(q>0)extra=Math.max(extra,p[1]*(p[3]-1))});
+var psh=+g("psh"),dod=+g("bat"),nf=+g("night"),pw=+g("pw"),aut=+g("aut"),sim=+g("sim");
+var whI=wh/0.9,arr=whI/(psh*0.75),n=Math.ceil(arr/pw-0.0001),bat=whI*nf*aut/dod/0.9/1000;
+var run=tot*sim,cont=run*1.25,peak=run+extra;
+var vs=bat*1000>4800?48:(bat*1000>1800?24:12);
+function r(x,d){return(Math.round(x*d)/d)}function c100(x){return Math.ceil(x/100)*100}
+document.getElementById("res").innerHTML=
+'<div class="k"><b>'+r(wh/1000,100)+' ك.و.س</b><span>الاستهلاك اليومي</span></div>'+
+'<div class="k"><b>'+n+' × '+pw+' واط</b><span>الألواح (≈ '+Math.round(arr)+' واط مطلوب)</span></div>'+
+'<div class="k"><b>'+r(bat,10)+' ك.و.س</b><span>سعة بطارية مقدّرة (قابلة للاستخدام بعد الهامش)</span></div>'+
+'<div class="k"><b>'+c100(run)+' واط</b><span>حمل التشغيل المتزامن</span></div>'+
+'<div class="k" style="grid-column:1/3"><b>إنفرتر: مستمر لا يقل عن '+c100(cont)+' واط<br>وذروة لا تقل عن '+c100(peak)+' واط</b><span>تقدير أولي فقط وليس حداً أدنى مضموناً. القدرة المستمرة هي الأهم والذروة للثواني الأولى. لو بدأت عدة محركات (ثلاجة ومضخة ومكيف) معاً فقد تزيد الذروة عن المعروض. المعتمد هو القدرة المكتوبة على ملصق كل جهاز أو المقاسة، وتصميم الفني.</span></div>';
+var nt="";if(wh==0)nt="أضف أجهزة لتظهر النتيجة.";else{nt='<p class="sm">نظام البطارية الشائع لهذا الحجم: ≈ '+vs+' فولت (يؤكده الفني). سعة البطارية ≈ '+Math.round(bat*1000/vs)+' أمبير-ساعة عند '+vs+' فولت. ';
+if(cont>3000)nt+='الإنفرتر كبير: جرّب تقليل المكيف أو تشغيله نهاراً فقط. ';
+if(wh/1000>8)nt+='الاستهلاك كبير، قلّل الأحمال أولاً قبل الشراء.';nt+='</p>'}
+document.getElementById("note").innerHTML=nt;save()}
+document.getElementById("list").addEventListener("input",function(e){var t=e.target;if(t.dataset.j!=null){S.items[t.dataset.j][t.dataset.f]=t.value;calc()}});
+document.getElementById("list").addEventListener("click",function(e){var d=e.target.dataset.d;if(d!=null){S.items.splice(d,1);draw()}});
+document.getElementById("addb").onclick=function(){S.items.push([+add.value,1,P[add.value][2]]);draw()};
+["psh","bat","night","pw","aut","sim"].forEach(function(i){document.getElementById(i).onchange=calc});
+draw();
+
+var APP_VERSION=1;
+if(location.protocol.indexOf("http")==0){
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+ fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){
+  if(v.version>APP_VERSION){var u=document.getElementById("upd");u.style.display="block";u.innerHTML="<b>تحديث جديد (إصدار "+v.version+")</b><ul>"+(v.changes||[]).map(function(c){return"<li>"+String(c).replace(/[<>&]/g,"")+"</li>"}).join("")+"</ul><button onclick=\"location.reload()\">حدّث الآن</button>"}
+ }).catch(function(){});
+}
+</script></body></html>
