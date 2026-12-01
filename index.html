@@ -28,7 +28,7 @@ ul{padding-right:18px;margin:6px 0;font-size:14px}a{color:var(--g)}.sm{font-size
 
 <div class="card"><h2>٢. الإعدادات</h2>
 <label class="f">ساعات الشمس القوية يومياً</label>
-<select id="psh"><option value="4.5">4.5 (حذر / شتاء / غبار)</option><option value="5.5" selected>5.5 (متوسط، افتراضي)</option><option value="6">6 (صيف صافٍ)</option></select>
+<select id="psh"><option value="4.5">4.5 (حذر جداً / غبار)</option><option value="5.2">5.2 (أدنى شهر، ديسمبر، الخرطوم)</option><option value="5.5" selected>5.5 (متوسط حذر، افتراضي)</option><option value="6.3">6.3 (متوسط السنة، الخرطوم)</option><option value="6.6">6.6 (متوسط السنة، الدامر)</option></select>
 <label class="f">نوع البطارية</label>
 <select id="bat"><option value="0.8" selected>ليثيوم LiFePO4 (استخدام ٨٠٪)</option><option value="0.5">رصاص / جل (استخدام ٥٠٪)</option></select>
 <label class="f">نسبة الاستهلاك بعد الغروب أو ليلاً</label>
@@ -55,7 +55,7 @@ ul{padding-right:18px;margin:6px 0;font-size:14px}a{color:var(--g)}.sm{font-size
 <div class="card"><h2>الافتراضات والمصادر</h2><ul class="sm">
 <li>الطاقة اليومية = مجموع (واط × عدد × ساعات). الألواح = الطاقة ÷ (ساعات الشمس × 0.75 للفواقد والحرارة والغبار). نسبة 0.75 معامل تصميم شائع مثل ما في <a href="https://vansolarcalc.com/methodology/">vansolarcalc.com/methodology</a>.</li>
 <li>فاقد المحوّل: القسمة على 0.90 للأحمال المتناوبة. البطارية = حمل الليل × أيام الاحتياط ÷ نسبة الاستخدام ÷ 0.90 (مثل <a href="https://renewableenergytools.com/off-grid-solar-calculator/">renewableenergytools.com</a>).</li>
-<li>السودان من أفضل الدول إشعاعاً شمسياً: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7442073/">دراسة Fadlallah 2020</a> و<a href="https://datacatalog.worldbank.org/search/dataset/0039073/sudan-solar-irradiation-and-pv-power-potential-maps">خرائط البنك الدولي</a>. قيم ساعات الشمس (4.5 إلى 6) اختيار تقديري منا، وليست قياساً لمدينتك.</li>
+<li>السودان من أفضل الدول إشعاعاً شمسياً: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7442073/">دراسة Fadlallah 2020</a> و<a href="https://datacatalog.worldbank.org/search/dataset/0039073/sudan-solar-irradiation-and-pv-power-potential-maps">خرائط البنك الدولي</a>. ساعات الشمس = الإشعاع الأفقي اليومي (ك.و.س/م²). الخرطوم: 5.22 في ديسمبر و6.31 متوسط السنة (<a href="http://www.bandasolar.com/insolationLevel.html">bandasolar</a>). الدامر: 6.65 متوسط السنة (<a href="https://bntic.com/energie/solaire/soudan/">bntic.com</a>). هذه قيم تقريبية من مواقع ثانوية، وقيمة 5.5 الافتراضية حذرة عمداً، وقيمة 4.5 اختيارنا للغبار والغيوم، وليست قياساً لمدينتك.</li>
 <li>الإنفرتر: الحمل المستمر = مجموع واط الأجهزة المشغّلة معاً × 1.25 هامش. الذروة = الحمل المشغّل + الزيادة اللحظية لأكبر جهاز يبدأ (واط × (عامل البدء − 1)). المحركات والضواغط ترفع الطلب لحظياً، لكن الذروة في الإنفرتر تدوم ثواني، فاختر بالقدرة المستمرة أولاً (<a href="https://samlexamerica.com/resources-support/faq/inverters-general-information/">Samlex</a>، <a href="https://dcpowerspecs.com/inverters/sizing-surge/">dcpowerspecs</a>). عوامل البدء (1 إلى 4) تقريبية وتختلف حسب الجهاز، وهي تقديرات أولية وتبسيط (نفترض بدء جهاز واحد فقط في كل مرة)، وليست مواصفات جهازك. المعتمد هو ملصق الجهاز وتصميم الفني.</li><li>تاريخ الحسابات: 30 نوفمبر 2026. التطبيق لا يجمع بيانات. ما تدخله يبقى في هاتفك فقط، والاتصال فقط لفحص التحديثات.</li></ul></div>
 </main>
 <script>
@@ -68,7 +68,7 @@ for(var k in S.sets){var e=document.getElementById(k);if(e)e.value=S.sets[k]}
 function draw(){var h="";S.items.forEach(function(it,j){var p=P[it[0]];h+='<div class="row"><div class="n">'+p[0]+'<small>'+p[1]+' واط · '+Math.round(p[1]*(+it[1]||0)*(+it[2]||0))+' و.س/يوم'+(p[4]?" · "+p[4]:"")+'</small></div><div class="cell"><input type="number" inputmode="decimal" min="0" value="'+it[1]+'" data-j="'+j+'" data-f="1"><span class="lab">العدد</span></div><div class="cell"><input type="number" inputmode="decimal" min="0" max="24" step="0.5" value="'+it[2]+'" data-j="'+j+'" data-f="2"><span class="lab">ساعات</span></div><button class="s" data-d="'+j+'" aria-label="حذف">✕</button></div>'});
 document.getElementById("list").innerHTML=h||"<p class=sm>أضف أجهزة من القائمة.</p>";calc()}
 function calc(){var wh=0,tot=0,extra=0;S.items.forEach(function(it){var p=P[it[0]],q=Math.max(0,+it[1]||0),hr=Math.min(24,Math.max(0,+it[2]||0));wh+=p[1]*q*hr;tot+=p[1]*q;if(q>0)extra=Math.max(extra,p[1]*(p[3]-1))});
-var psh=+g("psh"),dod=+g("bat"),nf=+g("night"),pw=+g("pw"),aut=+g("aut"),sim=+g("sim");
+if(!g("psh"))document.getElementById("psh").value="5.5";var psh=+g("psh")||5.5,dod=+g("bat"),nf=+g("night"),pw=+g("pw"),aut=+g("aut"),sim=+g("sim");
 var whI=wh/0.9,arr=whI/(psh*0.75),n=Math.ceil(arr/pw-0.0001),bat=whI*nf*aut/dod/0.9/1000;
 var run=tot*sim,cont=run*1.25,peak=run+extra;
 var vs=bat*1000>4800?48:(bat*1000>1800?24:12);
@@ -95,7 +95,7 @@ document.getElementById("addb").onclick=function(){S.items.push([+add.value,1,P[
 draw();
 
 document.getElementById("list").addEventListener("focusin",function(e){if(e.target.tagName=="INPUT")e.target.select()});
-var APP_VERSION=3;
+var APP_VERSION=4;
 if(location.protocol.indexOf("http")==0){
  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){
