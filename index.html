@@ -69,17 +69,17 @@ function draw(){var h="";S.items.forEach(function(it,j){var p=P[it[0]];h+='<div 
 document.getElementById("list").innerHTML=h||"<p class=sm>أضف أجهزة من القائمة.</p>";calc()}
 function calc(){var wh=0,tot=0,extra=0;S.items.forEach(function(it){var p=P[it[0]],q=Math.max(0,+it[1]||0),hr=Math.min(24,Math.max(0,+it[2]||0));wh+=p[1]*q*hr;tot+=p[1]*q;if(q>0)extra=Math.max(extra,p[1]*(p[3]-1))});
 if(!g("psh"))document.getElementById("psh").value="5.5";var psh=+g("psh")||5.5,dod=+g("bat"),nf=+g("night"),pw=+g("pw"),aut=+g("aut"),sim=+g("sim");
-var whI=wh/0.9,arr=whI/(psh*0.75),n=Math.ceil(arr/pw-0.0001),bat=whI*nf*aut/dod/0.9/1000;
+var whI=wh/0.9,arr=whI/(psh*0.75),n=Math.ceil(arr/pw),bat=whI*nf*aut/dod/0.9/1000;
 var run=tot*sim,cont=run*1.25,peak=run+extra;
 var vs=bat*1000>4800?48:(bat*1000>1800?24:12);
 function r(x,d){return(Math.round(x*d)/d)}function c100(x){return Math.ceil(x/100)*100}
 document.getElementById("res").innerHTML=
 '<div class="k"><b>'+r(wh/1000,100)+' ك.و.س</b><span>الاستهلاك اليومي</span></div>'+
 '<div class="k"><b>'+n+' × '+pw+' واط</b><span>الألواح (≈ '+Math.round(arr)+' واط مطلوب)</span></div>'+
-'<div class="k"><b>'+r(bat,10)+' ك.و.س</b><span>سعة بطارية مقدّرة (قابلة للاستخدام بعد الهامش)</span></div>'+
+'<div class="k"><b>'+r(bat,10)+' ك.و.س</b><span>سعة البطارية الاسمية المقدّرة (السعة المكتوبة على البطارية، وليست الطاقة المتاحة للاستخدام)</span></div>'+
 '<div class="k"><b>'+c100(run)+' واط</b><span>حمل التشغيل المتزامن</span></div>'+
 '<div class="k" style="grid-column:1/3"><b>إنفرتر: مستمر لا يقل عن '+c100(cont)+' واط<br>وذروة لا تقل عن '+c100(peak)+' واط</b><span>تقدير أولي فقط وليس حداً أدنى مضموناً. القدرة المستمرة هي الأهم والذروة للثواني الأولى. لو بدأت عدة محركات (ثلاجة ومضخة ومكيف) معاً فقد تزيد الذروة عن المعروض. المعتمد هو القدرة المكتوبة على ملصق كل جهاز أو المقاسة، وتصميم الفني.</span></div>';
-var nt="";if(wh==0)nt="أضف أجهزة لتظهر النتيجة.";else{nt='<p class="sm">نظام البطارية الشائع لهذا الحجم: ≈ '+vs+' فولت (يؤكده الفني). سعة البطارية ≈ '+Math.round(bat*1000/vs)+' أمبير-ساعة عند '+vs+' فولت. ';
+var nt="";if(wh==0)nt="أضف أجهزة لتظهر النتيجة.";else{nt='<p class="sm">نظام البطارية الشائع لهذا الحجم: ≈ '+vs+' فولت (يؤكده الفني). السعة الاسمية للبطارية ≈ '+Math.round(bat*1000/vs)+' أمبير-ساعة عند '+vs+' فولت. ';
 if(cont>3000)nt+='الإنفرتر كبير: جرّب تقليل المكيف أو تشغيله نهاراً فقط. ';
 if(wh/1000>8)nt+='الاستهلاك كبير، قلّل الأحمال أولاً قبل الشراء.';nt+='</p>'}
 var heavy=S.items.filter(function(it){return P[it[0]][0].match(/مكواة|غلاية|ميكروويف/)&&(+it[1]||0)>0}).length;
@@ -95,7 +95,7 @@ document.getElementById("addb").onclick=function(){S.items.push([+add.value,1,P[
 draw();
 
 document.getElementById("list").addEventListener("focusin",function(e){if(e.target.tagName=="INPUT")e.target.select()});
-var APP_VERSION=4;
+var APP_VERSION=5;
 if(location.protocol.indexOf("http")==0){
  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){
